@@ -1,8 +1,27 @@
+
+const WARD_COLORS = {
+    
+}
+
 async function get_geojson(path){
     let resp = await fetch(path);
     let data = await resp.json();
     return data;
 } 
+
+function getColor(muni) {
+    return muni == 'CAMBRIDGE' ? 'red' :
+           muni == 'SOMERVILLE' ? 'blue' :
+           muni == 'BOSTON' ? 'green' : 'black'
+};
+
+function styleFeature(feature) {
+    return {
+        color: getColor(feature.properties.TOWN),
+        weight: 2,
+        fillColor: '#00000000',
+    }
+};
 
 async function init_map() {
     open_loading_screen();
@@ -17,13 +36,18 @@ async function init_map() {
     wards_geojson = await get_geojson("data/wards.geojson");
     console.log(wards_geojson)
     let wards_layer = L.geoJSON(wards_geojson, {
-        weight: 2,
-        color: 'green',
-        fillColor: '#00000000',
+        style: styleFeature,
         onEachFeature: function(feature, layer){
-            layer.bindTooltip(feature.properties.WP_NAME, {sticky: true});
-            layer.addEventListener('mouseover', (e) => {e.target.setStyle({fillColor: '#faf43c88'})});
-            layer.addEventListener('mouseout', (e) => {e.target.setStyle({fillColor: '#00000000'})});
+            let label = L.marker(layer.getBounds().getCenter(), {
+                icon: L.divIcon({
+                    className: 'label',
+                    html: feature.properties.WP_DISTRIC,
+                    iconSize: [40, 20]
+                })
+            }).addTo(map);
+            // layer.bindTooltip(feature.properties.WP_NAME, {sticky: true});
+            // layer.addEventListener('mouseover', (e) => {e.target.setStyle({fillColor: '#faf43c88'})});
+            // layer.addEventListener('mouseout', (e) => {e.target.setStyle({fillColor: '#00000000'})});
             
         }
     });
